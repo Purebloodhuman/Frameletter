@@ -1,0 +1,6 @@
+* text=auto
+*.onnx binary
+*.png binary
+# The app checks the exact bytes of the bundled alphabets.
+models/burmese/*.txt -text
+models/burmese/*.json -text

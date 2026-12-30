@@ -1,0 +1,42 @@
+.runtime/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local settings, credentials and databases
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.db
+*.db-*
+*.sqlite*
+*.log
+credentials*.json
+secrets*.json
+
+# User media, subtitle datasets and generated archives
+/exports/
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.m4v
+*.srt
+*.vtt
+*.ass
+*.zip
+*.7z
+*.png
+!/samples/chinese.png
+
+# Local agent workspace and handoff notes
+/.agents/
+/.codex/
+/.gemini/
+/HANDOVER.md
+

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frameletter · Subtitle workspace</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body><header><div class="shell bar"><a class="brand" href="/"><i class="mark" aria-hidden="true">▰</i>Frameletter</a><nav aria-label="Main"><button id="workspace" class="nav active">Workspace</button><button id="library" class="nav">Library</button></nav><button class="settings" id="settings">⚙ &nbsp; Settings</button></div></header>
+<main class="shell"><div class="intro"><div class="welcome"><div class="kicker"><i></i> SUBTITLE WORKSPACE</div><h1>Extraction studio<span>.</span></h1><p>Turn burned-in subtitles into editable text.</p></div>
+<div class="views" id="views" role="group" aria-label="Workspace view" hidden>
+<button id="setupView" aria-pressed="true" aria-controls="setupPanel">Setup</button>
+<button id="reviewView" aria-pressed="false" aria-controls="reviewPanel">Subtitle review</button>
+</div>
+<button class="primary" id="open">＋ &nbsp; Open video</button></div>
+<div id="message" role="status" hidden></div>
+<div class="grid"><section class="card viewer" aria-label="Video monitor"><div class="cap"><h2>Video monitor</h2><span class="mono">NO SOURCE</span></div>
+<div class="monitor" id="monitor"><div class="corners"></div><div id="empty"><div class="film"><b>CC</b></div><strong>No video loaded</strong><small>Open a video to preview its subtitle region.</small></div>
+<div id="picture" hidden><img id="frame" draggable="false" alt="Selected video frame"><div id="regionBox"></div></div><video id="player" playsinline aria-label="Video preview" hidden></video></div>
+<div class="transport" role="group" aria-label="Video controls">
+  <button id="play" disabled title="Play video (Space or K)" aria-label="Play video" aria-keyshortcuts="Space K">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4v16l14-8z"/><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+  </button>
+  <input id="seek" type="range" min="0" max="1" value="0" aria-label="Preview time" aria-keyshortcuts="ArrowLeft ArrowRight" disabled>
+  <span id="time" class="mono">00:00 / 00:00</span>
+  <button id="mute" disabled title="Mute (M)" aria-label="Mute" aria-keyshortcuts="M">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5.5 9H2v6h3.5l5.5 5z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
+  <input id="volume" type="range" min="0" max="100" value="100" step="5" aria-label="Volume" disabled>
+  <button id="shortcuts" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></svg>
+  </button>
+  <button id="fullscreen" disabled title="Full screen (F)" aria-label="Full screen" aria-keyshortcuts="F">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+  </button>
+</div><div class="foot">
+  <svg class="source-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4"/>
+  </svg>
+  <span id="filename">Awaiting source</span><span id="format"></span>
+</div></section>
+<section class="card config" id="setupPanel"><div class="cap"><h2>Extraction setup</h2><span class="sliders" aria-hidden="true">☷</span></div><div class="fields">
+<label>Subtitle language<select id="lang"><option value="eng">English</option><option value="chi_sim">Simplified Chinese · 简体中文</option><option value="chi_tra">Traditional Chinese · 繁體中文</option><option value="mya">Burmese · မြန်မာ</option></select></label>
+<label>Recognition engine<select id="mode" aria-describedby="burmeseHelp"><option id="localOption" value="local" data-english="{{ english_reader }}" data-chinese="{{ chinese_reader }}" data-burmese="{{ burmese_reader }}">Local OCR · {{ english_reader }}</option>
+{% if english_v4 %}<option id="englishV4" value="english_v4" data-reader="{{ english_v4 }}">Local OCR · {{ english_v4 }}</option>{% endif %}
+{% if burvision %}<option id="burvision" value="burvision" data-reader="{{ burvision }}" hidden disabled>Local OCR · {{ burvision }}</option>{% endif %}
+<option id="legacyLocal" value="tesseract" hidden disabled>Local OCR · Tesseract</option>
+<option value="assist">Local OCR + Gemini review</option><option value="gemini">Gemini first</option></select></label>
+<small id="burmeseHelp" hidden>For outlined Burmese subtitles, include both lines and a little space above and below. For plain text, try Tesseract.</small>
+<div id="cloud" hidden><p class="hint">Selected crops go to Google. API charges may apply. Gemini changes need your approval in Subtitle review.</p><label>Maximum Gemini requests<input id="budget" type="number" min="1" max="5000" value="100"></label></div>
+<div class="region-choice"><label>Subtitle region<select id="preset"><option value="bottom">Bottom of frame</option><option value="top">Top of frame</option><option value="full">Full frame</option><option value="custom">Custom region</option></select></label>
+<button type="button" id="detectRegion" title="Scan the selected time range locally" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M6 11h12m-9 4h6"/></svg><span id="detectLabel">Auto-detect</span></button></div>
+<div id="regionResult" hidden>
+<small role="status" id="detectionMessage"></small>
+<div id="regionActions" hidden><button type="button" id="nextSample">Next sample</button><button type="button" id="undoDetection">Undo</button></div>
+</div>
+<div id="regionTools" hidden><small id="regionHint">Drag anywhere on the frame to redraw.</small><button id="resetRegion" type="button">Reset region</button></div>
+<div id="coords" hidden><div class="coordgrid"><label>Left (%)<input id="cx" type="number" min="0" max="97.5" step="0.01"></label><label>Top (%)<input id="cy" type="number" min="0" max="97.5" step="0.01"></label><label>Width (%)<input id="cw" type="number" min="2.5" max="100" step="0.01"></label><label>Height (%)<input id="ch" type="number" min="2.5" max="100" step="0.01"></label></div></div>
+<div class="cutoff" id="cutoff" role="group" aria-label="OCR time range" hidden>
+  <div class="cutoffRow">
+    <div>
+      <label for="ocrStart">Start OCR at</label>
+      <input id="ocrStart" type="text" autocomplete="off" spellcheck="false" placeholder="Beginning" aria-describedby="endHelp endError">
+      <button type="button" id="useStartTime" aria-label="Use current time for start">Use current time</button>
+    </div>
+    <div>
+      <label for="ocrEnd">Stop OCR at</label>
+      <input id="ocrEnd" type="text" autocomplete="off" spellcheck="false" placeholder="End of video" aria-describedby="endHelp endError">
+      <button type="button" id="useTime" aria-label="Use current time for stop">Use current time</button>
+    </div>
+  </div>
+  <div class="rangeHelp">
+    <small id="endHelp">Optional · MM:SS or HH:MM:SS</small>
+    <button type="button" id="fullVideo" title="Clear both times">Full video</button>
+  </div>
+  <small class="error" id="endError" role="alert"></small>
+</div>
+<button class="primary run" id="run" disabled>Start extraction <span>→</span></button><small id="runHint">Choose a video to begin.</small></div></section>
+<section class="card transcript" id="reviewPanel" hidden><div class="cap"><div class="titleline"><h2>Subtitles</h2><span class="pill" id="count">0 lines</span></div><div class="exports"><button id="selectLines" hidden aria-pressed="false">Select</button><button id="srt" disabled>↓ SRT</button><button id="txt" disabled>↓ TXT</button></div></div>
+<div class="reviewtools" hidden id="reviewtools"><input id="search" aria-label="Search subtitles" placeholder="Search subtitles…"><button id="geminiReview" hidden>AI review</button><button id="add">＋ Add line</button></div>
+<div id="suggestionHint" role="status" hidden></div>
+<div class="line-bar" id="selectionBar" hidden>
+  <label><input type="checkbox" id="selectAll"><span id="selectScope">Select all</span></label>
+  <span id="selectedCount" role="status"></span>
+  <button id="deleteSelected" disabled>Delete selected</button>
+</div>
+<div class="line-bar" id="undoBar" hidden>
+  <span role="status" id="deletedCount"></span>
+  <button id="undoDelete" title="Undo last deletion (Ctrl+Z)" aria-keyshortcuts="Control+z Meta+z">Undo</button>
+</div>
+<div id="rows" role="region" aria-label="Subtitle lines" tabindex="0"></div>
+<div class="blank" id="blank"><div class="lineicon" aria-hidden="true">≡</div><strong>Your transcript will appear here</strong><small>Extract a video to review, edit, and export its subtitles.</small></div></section></div>
+<div id="progress" hidden>
+<progress id="meter" max="100" aria-label="Extraction progress"></progress>
+<div class="progress-info"><span id="status"></span><span id="apiCount" hidden></span></div>
+<div id="retryInfo" hidden><span id="retryReason" role="status"></span> <strong id="retryTimer" role="timer"></strong></div>
+</div>
+<footer><span>Frameletter</span><span>Local subtitle workstation</span></footer></main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><form method="dialog" class="dialoghead"><h2 id="dialogTitle"></h2><button aria-label="Close dialog">×</button></form>
+<section id="shortcutPane" hidden>
+  <dl>
+    <div><dt>Play or pause</dt><dd><kbd>Space</kbd> or <kbd>K</kbd></dd></div>
+    <div><dt>Back or forward 5 seconds</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div>
+    <div><dt>Back or forward 1 second</dt><dd><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dd></div>
+    <div><dt>Back or forward 10 seconds</dt><dd><kbd>J</kbd> <kbd>L</kbd></dd></div>
+    <div><dt>Previous or next subtitle in review</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd></div>
+    <div><dt>Volume down or up</dt><dd><kbd>↓</kbd> <kbd>↑</kbd></dd></div>
+    <div><dt>Mute or unmute</dt><dd><kbd>M</kbd></dd></div>
+    <div><dt>Toggle full screen</dt><dd><kbd>F</kbd></dd></div>
+    <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
+  </dl>
+  <small>Shortcuts pause while you type or edit. When a button has focus, Space activates it. Use K to play or pause.</small>
+</section>
+<section id="savedPane" hidden>
+  <p id="selectedFile"></p>
+  <label id="versionLabel">Saved version<select id="savedVersion"></select></label>
+  <div class="saved-details" aria-live="polite">
+    <strong id="savedSummary"></strong>
+    <span id="savedLanguage"></span>
+    <small id="savedName"></small>
+  </div>
+  <div id="possibleMatch" hidden>
+    <p>The original file is missing from its old location. Its size, date, duration and resolution match this video.</p>
+    <label><input type="checkbox" id="confirmVideo">This is the same video</label>
+  </div>
+  <p class="hint">Load your saved edits and timing, or open Setup to extract a new copy. Your saved versions stay in Library.</p>
+  <div class="actions"><button id="freshRun">Extract again</button><button class="primary" id="loadSaved">Load saved subtitles</button></div>
+</section>
+<form id="reviewPane" hidden>
+<label class="provider-choice">Reviewer<select id="reviewProvider"><option value="gemini">Gemini API</option><option value="codex">Local Codex</option><option value="agy">Antigravity (AGY)</option></select></label>
+<small id="reviewModel"></small>
+<fieldset><legend>Which lines should be checked?</legend>
+<label id="smartOption" hidden><input type="radio" name="scope" value="smart" id="smartScope"><span>Smart review<small>Check suspicious text, conflicting readings and repeats.</small></span><span class="pill" id="smartCount"></span></label>
+<label><input type="radio" name="scope" value="low" id="lowScope"><span>Low-confidence lines<small>Marked “Check reading” · OCR score below 80</small></span><span class="pill" id="lowCount"></span></label>
+<label><input type="radio" name="scope" value="all" id="allScope"><span>All lines<small>Includes manual edits and lines outside your search</small></span><span class="pill" id="allCount"></span></label>
+</fieldset>
+<label id="gapOption" class="change-toggle" hidden><input type="checkbox" id="scanGaps" aria-describedby="reviewEstimate">Check gaps for missing subtitles</label>
+<p id="reviewCopy">Suggestions appear in a separate Library copy. Only approved changes affect exports.</p>
+<p id="reviewEstimate" aria-live="polite"></p>
+<div class="actions"><button type="button" id="cancelReview">Cancel</button><button type="button" id="reviewSettings">Open Settings</button><button class="primary" id="startReview">Start review</button></div>
+</form>
+<div id="libPane" hidden></div><form id="keyPane" hidden>
+<div class="preferences">
+<section aria-labelledby="processingTitle">
+<h3 id="processingTitle">Local extraction</h3>
+<div class="pair">
+<label>Extraction frame rate<select id="extractionFps" aria-describedby="fpsHelp">
+<option value="4">4 FPS · Default</option>
+<option value="8">8 FPS · Finer timing</option>
+</select></label>
+<label>Max OCR batch size<select id="ocrBatchSize" aria-describedby="ocrBatchHelp">
+{% for n in range(1, max_ocr_batch+1) %}<option value="{{ n }}">{{ n }}{% if n == 1 %} · Off{% elif n == max_ocr_batch %} · Default{% endif %}</option>{% endfor %}
+</select></label>
+</div>
+<small id="fpsHelp">Use 8 FPS for brief captions. Applies to new runs only.</small>
+<small id="ocrBatchHelp">English and Chinese OCR group images of the same width. Smaller batches use less memory.</small>
+<div class="pair">
+<label>Processing device<select id="ocrDevice" aria-describedby="deviceHelp">
+<option value="auto">Auto</option><option value="gpu">GPU</option><option value="cpu">CPU</option>
+</select></label>
+<label>OCR workers<select id="ocrWorkers">
+<option value="0">Auto</option>
+{% for n in range(1, max_workers+1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+</select></label>
+</div>
+<small id="deviceHelp">Auto selects by language. Both Chinese scripts share one test. Burmese OCR and Tesseract use CPU. Auto uses one worker with four threads for Kraken and BurVision-Lite.</small>
+<label class="change-toggle"><input type="checkbox" id="detectChanges" aria-describedby="changeHelp">Subtitle change detection</label>
+<small id="changeHelp">Skip repeated captions in English, Kraken and BurVision-Lite. Chinese OCR checks for changes separately.</small>
+<section class="calibration" aria-label="OCR performance">
+<strong id="testStatus" role="status" aria-live="polite">Auto recommendations</strong>
+<dl id="testPicks">
+{% set readers = [('english', 'English · v6 Small')] + ([('english_v4', 'English · v4')] if english_v4 else []) + [('chinese', 'Chinese · v6 Medium')] %}
+{% for key, label in readers %}
+<dt>{{ label }}</dt><dd id="{{ key }}Pick">Checking…</dd>
+{% endfor %}
+</dl>
+<div class="test-controls">
+<select id="testScope" aria-label="OCR models to test">
+<option value="all">All models</option>
+{% for key, label in readers %}
+<option value="{{ key }}">{{ label }}</option>
+{% endfor %}
+</select>
+<button type="button" id="runTest" aria-describedby="testDetail">Run performance test</button>
+</div>
+<small id="testDetail"></small>
+<details id="testResults" hidden><summary>Compare test results</summary>
+<small>Estimated captions per second for 1,000 readings, including startup. Higher is faster.</small>
+{% for key, label in readers %}
+<table id="{{ key }}Table"><caption>{{ label }}</caption>
+<thead><tr><th scope="col">Workers</th><th scope="col">CPU</th><th scope="col">GPU</th></tr></thead>
+<tbody id="{{ key }}Scores"></tbody></table>
+{% endfor %}
+</details>
+</section>
+</section>
+<section aria-labelledby="reviewSettingsTitle">
+<h3 id="reviewSettingsTitle">AI review</h3>
+<label>Default subtitle reviewer<select id="defaultReviewer"><option value="gemini">Gemini API</option><option value="codex">Local Codex</option><option value="agy">Antigravity (AGY)</option></select></label>
+{% for id, title, service in [('codex','Codex','OpenAI using your ChatGPT login'), ('agy','AGY','Google using your Antigravity login')] %}
+<section id="{{ id }}Settings" class="cli-profile" data-defaults='{{ cli_defaults[id]|tojson }}' data-efforts='{{ cli_efforts[id]|tojson }}' hidden>
+<div class="profile-head"><strong>{{ title }} review</strong><button type="button" id="{{ id }}Reset">Restore defaults</button></div>
+<div class="model-row">
+<label>Model<select id="{{ id }}Model">
+{% for value, label in cli_models[id].items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+{% if id=='codex' %}<option value="custom">Custom model ID</option>{% endif %}
+</select></label>
+<label>Reasoning<select id="{{ id }}Effort"></select></label>
+</div>
+{% if id=='codex' %}<label id="customModelLabel" hidden>Codex model ID<input id="codexCustom" maxlength="80" required pattern="[a-zA-Z0-9][a-zA-Z0-9.\-]{0,79}" spellcheck="false" disabled></label>{% endif %}
+<div class="pair">
+<label>Crops per request<input type="number" id="{{ id }}BatchSize" min="1" max="{{ cli_max_batch }}" step="1" required aria-describedby="{{ id }}Help"></label>
+<label>Parallel requests<select id="{{ id }}Parallel">{% for n in range(1,5) %}<option>{{ n }}</option>{% endfor %}</select></label>
+</div>
+<small id="{{ id }}Help">Choose 1–{{ cli_max_batch }} crops. Fewer parallel requests use less memory.</small>
+<label class="change-toggle"><input type="checkbox" id="{{ id }}Combine">Combine crops into one numbered image</label>
+<details class="prep-settings" id="{{ id }}Prep"><summary>Image preparation</summary>
+<label>Crop workers<select id="{{ id }}Workers">{% for n in range(1,5) %}<option>{{ n }}</option>{% endfor %}</select></label>
+<label class="change-toggle"><input type="checkbox" id="{{ id }}Prefetch">Prefetch upcoming batches</label>
+</details>
+<p class="hint">The {{ title }} CLI sends subtitle crops to {{ service }}. Plan limits apply.</p>
+<div class="login-check"><button type="button" id="{{ id }}Check">Check login</button><small role="status" id="{{ id }}Status"></small></div>
+</section>
+{% endfor %}
+<section id="geminiSettings">
+<label>Gemini API key<input id="key" type="password" autocomplete="off" placeholder="Enter a key"></label><small id="keyStatus"></small>
+<label>Gemini model ID<input id="model" required></label>
+<small>Gemini receives cropped images. Your key is encrypted for your Windows account.</small>
+<label>Images per review request<input id="batchSize" type="number" required min="1" max="{{ max_batch_size }}" step="1" value="{{ default_batch_size }}" aria-describedby="batchHelp"></label>
+<small id="batchHelp">Choose 1–{{ max_batch_size }} images. The default is {{ default_batch_size }}. Applies when you start or resume a subtitle review.</small>
+</section>
+<section class="smart-settings" aria-labelledby="smartTitle">
+<div class="profile-head"><h3 id="smartTitle">Smart review</h3><button type="button" id="smartReset">Restore defaults</button></div>
+<small>Chinese settings apply to both scripts. These options work with any reviewer.</small>
+<table>
+<thead><tr><th scope="col">Local checks &amp; batching</th><th scope="col">English</th><th scope="col">Chinese</th></tr></thead>
+<tbody>
+{% for option, title, help in [
+ ('parallel','Parallel analysis','Run extra local checks during extraction to save time later.'),
+ ('selective','Selective cross-checking','Use a second reader only on suspect lines and possible gaps. This can miss subtle errors.'),
+ ('combine','Combined AI requests','Fill unused batch slots with gap images. This can delay the last batch.')
+] %}
+<tr><th scope="row">{{ title }}<small id="help_{{ option }}">{{ help }}</small></th>
+{% for lang in ['english', 'chinese'] %}
+{% set name = 'smart_' + lang + '_' + option %}
+<td><label><input type="checkbox" class="smart-toggle" id="{{ name }}" aria-label="{{ lang|capitalize }} · {{ title }}" aria-describedby="help_{{ option }}" {% if smart_defaults[name] %}checked{% endif %}></label></td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody></table>
+<small>Only local checks run during extraction. Crops are sent when you start AI review.</small>
+</section>
+</section></div>
+<div class="actions"><button id="forget" type="button">Forget saved key</button><button class="primary">Save settings</button></div></form>
+<form id="editPane" hidden><img id="editFrame" alt="Subtitle region at this line" style="display:block;width:100%;max-height:240px;object-fit:contain;background:#202123;margin-top:14px"><div class="pair"><label>Start (hh:mm:ss.mmm)<input id="startTime" required></label><label>End (hh:mm:ss.mmm)<input id="endTime" required></label></div><label>Subtitle text<textarea id="editText" rows="3" required></textarea></label><details id="original"><summary>Original OCR reading</summary><pre id="ocrText"></pre></details><div class="actions"><button id="del" type="button">Delete line</button><button class="primary">Save line</button></div></form><p class="error" id="dialogError" role="status"></p></dialog></body></html>
+
+
