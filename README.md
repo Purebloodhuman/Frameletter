@@ -197,5 +197,11 @@ The same queue handles continuous decoding, bounded prefetch, parallel reads, or
 
 Run `verify.py ReaderIntegrationTest` for the independent reader example and `verify.py` for the full regression suite.
 
+## License
+
+Frameletter's original source code is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
+
+Third-party dependencies and models retain their own licenses. See [Burmese model credits](#burmese-model-credits) for the terms of Kraken and BurVision-Lite, including BurVision-Lite's noncommercial use restriction.
+
 
 
